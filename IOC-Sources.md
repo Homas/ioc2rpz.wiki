@@ -36,3 +36,8 @@ Some sources requires a subscription, so please check descriptions before copy/p
 ```
 {source,{"tor-exit","https://torstatus.blutmagie.de/ip_list_exit.php/Tor_ip_list_EXIT.csv","[:AXFR:]",none}}.
 ```
+## DNS-BH – Malware Domain Blocklist by RiskAnalytics
+![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)
+```
+{source,{"dns-bh","http://mirror1.malwaredomains.com/files/spywaredomains.zones","[:AXFR:]","^zone \"([A-Za-z0-9\-\._]+)\".*$"}}.
+```
