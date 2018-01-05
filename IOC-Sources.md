@@ -41,3 +41,14 @@ Some sources requires a subscription, so please check descriptions before copy/p
 ```
 {source,{"dns-bh","http://mirror1.malwaredomains.com/files/spywaredomains.zones","[:AXFR:]","^zone \"([A-Za-z0-9\-\._]+)\".*$"}}.
 ```
+
+## MaxMind Geo database
+![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)
+![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
+
+Using MaxMind's DB you can built RPZs which will prevent an access to specific countries or cities. Minimal local file processing is required: 
+- unzipping the file;
+- filtering counties/cities to which an access should be restricted.
+
+http://dev.maxmind.com/geoip/geoip2/geolite2/#MaxMind_APIs  
+http://geolite.maxmind.com/download/geoip/database/GeoLite2-Country-CSV.zip
