@@ -18,6 +18,10 @@ Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommen
 ## NetLab
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
 URL: http://data.netlab.360.com  
+### All DGA (about 1m indicators)
+```
+{source,{"dga","http://data.netlab.360.com/feeds/dga/dga.txt","[:AXFR:]","^[^\s\t]*[\s\t]*([A-Za-z0-9][A-Za-z0-9\-\._]+)[\s\t]*.*:00.*([0-9: -]+)$"}}.
+```
 ### DGA Blackhole
 ```
 {source,{"blackhole","http://data.netlab.360.com/feeds/dga/blackhole.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
@@ -39,6 +43,8 @@ This is a sample zone with IOC expiration. Usually expiration date is not requir
 ```
 {source,{"bot.list","http://data.netlab.360.com/feeds/hajime-scanner/bot.list","[:AXFR:]","ip=([0-9\.]+)$"}}.
 ```
+### Other DGA
+Other DGA lists you can find on the NetLab [web-site](http://data.netlab.360.com/dga/).
 
 ## TorExit nodes
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
