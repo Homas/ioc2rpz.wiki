@@ -2,37 +2,44 @@
 This page contains list of the sources which can be used to build RPZs. The list is not comprehensive (and can not be comprehensive :) if you find a new good source of IOC, please share.  
 Some sources requires a subscription, so please check descriptions before copy/paste.   
 ## Infoblox ActiveTrust
-![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)
+![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)  
+URL: https://www.infoblox.com/products/activetrust/  
 ### IPs with expiration
+Sample ActiveTrust TIDE IP source with IOCs expiration time.
 ```
 {source,{"at_ip_w_exp","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/ip?profile=IID&field=ip,expiration&data_format=csv","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)\"?\'?,?([0-9:TZ -.]+)?$"}}.
 ```
 ### Domains
+Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommended to use expiration time.
 ```
 {source,{"at_hosts","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/host?profile=IID&field=host&data_format=csv","[:AXFR:]&from_date=[:FDateTimeZ:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
 
-## DGA
-![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)
-### Cryptolocker
-```
-{source,{"cryptolocker","http://data.netlab.360.com/feeds/dga/cryptolocker.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
-```
+## DGA from NetLab
+![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
+URL: http://data.netlab.360.com  
 ### Blackhole
 ```
 {source,{"blackhole","http://data.netlab.360.com/feeds/dga/blackhole.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
+```
+### Blackhole with Expiration
+This is a sample zone with IOC expiration. Usually expiration date is not required for DGA, because the zone can be timely updated.
+```
+{source,{"blackhole_exp","http://data.netlab.360.com/feeds/dga/blackhole.txt","[:AXFR:]","^([A-Za-z0-9][A-Za-z0-9\-\._]+)\t.*:00\t([0-9: -]+)$"}}.
+```
+### Cryptolocker
+```
+{source,{"cryptolocker","http://data.netlab.360.com/feeds/dga/cryptolocker.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
 ### Conficker
 ```
 {source,{"conficker","http://data.netlab.360.com/feeds/dga/conficker.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
-### Blackhole with Expiration
-```
-{source,{"blackhole_exp","http://data.netlab.360.com/feeds/dga/blackhole.txt","[:AXFR:]","^([A-Za-z0-9][A-Za-z0-9\-\._]+)\t.*:00\t([0-9: -]+)$"}}.
-```
 
 ## TorExit nodes
-![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)
+![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
+URL: http://blutmagie.de  
+List of the Tor Exit nodes taken from Tor Network Status server.
 ```
 {source,{"tor-exit","https://torstatus.blutmagie.de/ip_list_exit.php/Tor_ip_list_EXIT.csv","[:AXFR:]",none}}.
 ```
