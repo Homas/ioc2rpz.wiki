@@ -39,7 +39,7 @@ This is a sample zone with IOC expiration. Usually expiration date is not requir
 ## TorExit nodes
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
 URL: http://blutmagie.de  
-List of the Tor Exit nodes taken from Tor Network Status server.
+List of the Tor Exit nodes is taken from Tor Network Status server.
 ```
 {source,{"tor-exit","https://torstatus.blutmagie.de/ip_list_exit.php/Tor_ip_list_EXIT.csv","[:AXFR:]",none}}.
 ```
@@ -59,3 +59,7 @@ Using MaxMind's DB you can built RPZs which will prevent an access to specific c
 
 http://dev.maxmind.com/geoip/geoip2/geolite2/#MaxMind_APIs  
 http://geolite.maxmind.com/download/geoip/database/GeoLite2-Country-CSV.zip
+### North Korea block list
+```
+{source,{"geo_north_korea","file:cfg/GeoLite2-Country-Blocks-IPv4.csv","[:AXFR:]","^([^,]+),.*1873107.*"}}.
+```
