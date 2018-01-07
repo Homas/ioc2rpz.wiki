@@ -15,25 +15,29 @@ Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommen
 {source,{"at_hosts","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/host?profile=IID&field=host&data_format=csv","[:AXFR:]&from_date=[:FDateTimeZ:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
 
-## DGA from NetLab
+## NetLab
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
 URL: http://data.netlab.360.com  
-### Blackhole
+### DGA Blackhole
 ```
 {source,{"blackhole","http://data.netlab.360.com/feeds/dga/blackhole.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
-### Blackhole with Expiration
+### DGA Blackhole with Expiration
 This is a sample zone with IOC expiration. Usually expiration date is not required for DGA, because the zone can be timely updated.
 ```
 {source,{"blackhole_exp","http://data.netlab.360.com/feeds/dga/blackhole.txt","[:AXFR:]","^([A-Za-z0-9][A-Za-z0-9\-\._]+)\t.*:00\t([0-9: -]+)$"}}.
 ```
-### Cryptolocker
+### DGA Cryptolocker
 ```
 {source,{"cryptolocker","http://data.netlab.360.com/feeds/dga/cryptolocker.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
-### Conficker
+### DGA Conficker
 ```
 {source,{"conficker","http://data.netlab.360.com/feeds/dga/conficker.txt","[:AXFR:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
+```
+### Hajime Botnet
+```
+{source,{"bot.list","http://data.netlab.360.com/feeds/hajime-scanner/bot.list","[:AXFR:]","ip=([0-9\.]+)$"}}.
 ```
 
 ## TorExit nodes
