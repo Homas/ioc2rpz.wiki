@@ -77,7 +77,9 @@ http://geolite.maxmind.com/download/geoip/database/GeoLite2-Country-CSV.zip
 
 ## Notracking
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)
+
 URL: https://github.com/notracking/hosts-blocklists
+
 Description: This repository provides a host and domain name based blocklist. Most entries are gathered from multiple, actively maintained sources and automatically updated, cleaned, optimized and moderated on a daily basis. The blocklists support both ipv4 and ipv6.
 ```
 {source,{"notracking_hosts","https://raw.githubusercontent.com/notracking/hosts-blocklists/master/hostnames.txt","[:AXFR:]","^0\.0\.0\.0 ([A-Za-z0-9\._\-]+[A-Za-z])$"}}.
