@@ -1,5 +1,6 @@
 # IOC Sources
-This page contains list of the sources which can be used to build RPZs. The list is not comprehensive (and can not be comprehensive :) if you find a new good source of IOC, please share.  
+This page contains list of the sources which can be used to build RPZs. The list is not comprehensive (and can not be comprehensive) if you find a new good source of IOC, please share.
+The list is organized by date when a source was added. 
 Some sources requires a subscription, so please check descriptions before copy/paste.   
 ## Infoblox ActiveTrust
 ![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)  
@@ -75,10 +76,10 @@ http://geolite.maxmind.com/download/geoip/database/GeoLite2-Country-CSV.zip
 {source,{"geo_north_korea","file:cfg/GeoLite2-Country-Blocks-IPv4.csv","[:AXFR:]","^([^,]+),.*1873107.*"}}.
 ```
 
-## Notracking
+## Notracking [2018-07-18]
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
 URL: https://github.com/notracking/hosts-blocklists  
-Description: This repository provides a host and domain name based blocklist. Most entries are gathered from multiple, actively maintained sources and automatically updated, cleaned, optimized and moderated on a daily basis. The blocklists support both ipv4 and ipv6.
+Description: No more ads, tracking and other virtual garbage. This repository provides a host and domain name based blocklist. Most entries are gathered from multiple, actively maintained sources and automatically updated, cleaned, optimized and moderated on a daily basis. The blocklists support both ipv4 and ipv6.
 ```
 {source,{"notracking_hosts","https://raw.githubusercontent.com/notracking/hosts-blocklists/master/hostnames.txt","[:AXFR:]","^0\.0\.0\.0 ([A-Za-z0-9\._\-]+[A-Za-z])$"}}.
 {source,{"notracking_domains","https://raw.githubusercontent.com/notracking/hosts-blocklists/master/domains.txt","[:AXFR:]","^address=\/([A-Za-z0-9\._\-]+[A-Za-z])\/0\.0\.0\.0$"}}.
