@@ -55,6 +55,7 @@ List of the Tor Exit nodes is taken from Tor Network Status server.
 ```
 ## DNS-BH – Malware Domain Blocklist by RiskAnalytics
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)
+URL: http://www.malwaredomains.com/
 ```
 {source,{"dns-bh","http://mirror1.malwaredomains.com/files/spywaredomains.zones","[:AXFR:]","^zone \"([A-Za-z0-9\-\._]+)\".*$"}}.
 ```
@@ -72,4 +73,13 @@ http://geolite.maxmind.com/download/geoip/database/GeoLite2-Country-CSV.zip
 ### North Korea block list
 ```
 {source,{"geo_north_korea","file:cfg/GeoLite2-Country-Blocks-IPv4.csv","[:AXFR:]","^([^,]+),.*1873107.*"}}.
+```
+
+## Notracking
+![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)
+URL: https://github.com/notracking/hosts-blocklists
+Description: This repository provides a host and domain name based blocklist. Most entries are gathered from multiple, actively maintained sources and automatically updated, cleaned, optimized and moderated on a daily basis. The blocklists support both ipv4 and ipv6.
+```
+{source,{"notracking_hosts","https://raw.githubusercontent.com/notracking/hosts-blocklists/master/hostnames.txt","[:AXFR:]","^0\.0\.0\.0 ([A-Za-z0-9\._\-]+[A-Za-z])$"}}.
+{source,{"notracking_domains","https://raw.githubusercontent.com/notracking/hosts-blocklists/master/domains.txt","[:AXFR:]","^address=\/([A-Za-z0-9\._\-]+[A-Za-z])\/0\.0\.0\.0$"}}.
 ```
