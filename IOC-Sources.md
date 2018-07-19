@@ -56,7 +56,8 @@ List of the Tor Exit nodes is taken from Tor Network Status server.
 ```
 ## DNS-BH – Malware Domain Blocklist by RiskAnalytics
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
-URL: http://www.malwaredomains.com/
+URL: http://www.malwaredomains.com  
+Description: The DNS-BH project creates and maintains a listing of domains that are known to be used to propagate malware and spyware.
 ```
 {source,{"dns-bh","http://mirror1.malwaredomains.com/files/spywaredomains.zones","[:AXFR:]","^zone \"([A-Za-z0-9\-\._]+)\".*$"}}.
 ```
