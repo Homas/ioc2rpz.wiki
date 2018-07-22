@@ -8,7 +8,7 @@ URL: https://www.infoblox.com/products/activetrust/
 ### IPs with expiration
 Sample ActiveTrust TIDE IP source with IOCs expiration time.
 ```
-{source,{"at_ip_w_exp","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/ip?profile=IID&field=ip,expiration&data_format=csv","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)\"?\'?,?([0-9:TZ -.]+)?$"}}.
+{source,{"at_ip_w_exp","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/ip?profile=IID&field=ip,expiration&data_format=csv","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)\"?\'?,?([0-9:TZtz -.]+)?$"}}.
 ```
 ### Domains
 Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommended to use expiration time.
