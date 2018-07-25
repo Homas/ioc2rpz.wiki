@@ -137,14 +137,16 @@ To make the provided examples working you need to substitute “**APIKEY**” wi
 
 When you finish provisioning RPZs you may export DNS server configuration in the Infoblox CSV import format and import it in Infoblox. Please take a look how it works on the following video:
 </p>
-https://youtu.be/AURK5ImUV6s 
+
+<p align="center"><a href="http://www.youtube.com/watch?feature=player_embedded&v=AURK5ImUV6s" target="_blank"><img src="https://github.com/Homas/ioc2rpz/blob/master/wiki_images/IB_DEMO_play.png"></a></p>
 
 <p align="justify">
 If you export RPZs in the GUI they will be automatically sorted by a recommended zone precedence: RPZ containing only domain based rules, mixed zones, RPZ containing IP/Network-based rules only. It is recommended to sort RPZ by this order for performance optimization and DNS based exfiltration protection. RPZs which contain domain based rules only do not require a recursion to block a DNS request.
 
 The next video demonstrates ioc2rpz technology and ioc2rpz.gui.
 </p>
-https://youtu.be
+
+<p align="center"><a href="http://www.youtube.com/watch?feature=player_embedded&v=bvhyMFa_mBM" target="_blank"><img src="https://github.com/Homas/ioc2rpz/blob/master/ioc2rpz_demo.png"></a></p>
 
 <p align="justify">
 More information about ioc2rpz technology you can find on ioc2rpz.com. If you have any question feel free to reach me.
