@@ -12,8 +12,9 @@ Infoblox ActiveTrust solutions use TIDE to create various response policy zone (
 
 ## Why you may need custom RPZ feeds
 <p align="justify">
-What is really missing is possibility to create custom feeds. Why should you care about it?
-- Infoblox DDI and ISC Bind have a limitation - maximum 32 response policy zones per a DNS view. If you want to use additional feeds (e.g. own or 3rd party) you will be limited by the remaining number of RPZs or should disregard some feeds. Infoblox is also working to introduce new response policy zones so quantity of remaining zones will be tight;
+What is really missing is possibility to create custom feeds. Why should you care about it?  
+
+- Infoblox DDI and ISC Bind have a limitation - maximum 32 response policy zones per a DNS view. If you want to use additional feeds (e.g. own or 3rd party) you will be limited by the remaining number of RPZs or should disregard some feeds. Infoblox is also working to introduce new response policy zones so quantity of remaining zones will be tight;  
 - RPZ Feeds use memory and affect DNS service performance. Some feeds can contain the same indicators especially if you take a look on SURBL and Farsight newly observed domains;  
 - You may want to have fine control when indicators are expired and/or what kind of indicators to include to produce different feeds for different devices/networks.
 
