@@ -42,7 +42,7 @@ With ioc2rpz you can mix feeds to generate a single RPZ or multiple RPZs. Truste
 The current ioc2rpz release supports: local files, remote http/https/ftp files, REST API requests via http/https protocols with or without basic HTTP authentication. The username and password should be passed in the URL. You can use any file format if you can write a REGEX to extract indicators and the indicators are separated by a newline or/and return carriage char (/n, /r, /r/n).
 </p>
 
-## Infoblox TIDE as a source of indicators
+## Infoblox TIDE as a source
 <p align="justify">
 Infoblox TIDE can be leverage as a data source for ioc2rpz and the RPZ feeds can be distributed to Infoblox appliances. The expiration time is supported and ioc2rpz will automatically retire old indicators independently of standard zone refresh time. ioc2rpz.gui is a separate project which significantly simplify ioc2rpz management.
 
