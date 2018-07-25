@@ -22,7 +22,7 @@ To create custom RPZ feeds you may use following approaches:
 - Create a local RPZ zone, pull indicators from TIDE and update the RPZ via API or CSV import. The zone will be stored on Grid Manager even if it is provisioned on a member.
 - Create an RPZ zone on a separate DNS server (Infoblox, Bind, PowerDNS) and use a zone transfer to distribute it to Grid members.
 
-Both approaches require scripting/developers skills and and additional host.
+Both approaches require scripting/developers skills.
 </p>
 
 ## ioc2rpz
