@@ -2,7 +2,7 @@
 This page contains list of the sources which can be used to build RPZs. The list is not comprehensive (and can not be comprehensive) if you find a new good source of IOC, please share.
 The list is organized by date when a source was added. 
 Some sources requires a subscription, so please check descriptions before copy/paste.   
-## Infoblox ActiveTrust
+## Infoblox TIDE
 ![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)  
 URL: https://www.infoblox.com/products/activetrust/  
 ### IPs with expiration
@@ -16,6 +16,11 @@ Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommen
 {source,{"at_hosts","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/host?profile=IID&field=host&data_format=csv","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
 
+## RPZ/DNS Firewall Feeds
+You can use an universal **shell:** source type to fetch RPZ feeds. In the example below you need to provide TSIG key and a server name or IP. **base.rpz.infoblox.local** is used as a sample feed name. You may use full feed name or just part to extract a domain/fqdn from a rule (awk command). 
+```
+{source,{"base.rpz","shell:/usr/bin/dig -y **KEYNAME**:**TSIGKEY** @**SERVER** **base.rpz.infoblox.local** axfr | /bin/grep -e CNAME | /bin/grep -v '*.' | /usr/bin/awk -F '.base.rpz' '{print $1}'","",none}}.
+```
 ## NetLab
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
 URL: http://data.netlab.360.com  
