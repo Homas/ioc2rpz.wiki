@@ -17,6 +17,9 @@ Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommen
 ```
 
 ## RPZ/DNS Firewall Feeds
+![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)
+![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
+
 You can use an universal **shell:** source type to fetch RPZ feeds. In the example below you need to provide TSIG key and a server name or IP. **base.rpz.infoblox.local** is used as a sample feed name. You may use full feed name or just part to extract a domain/fqdn from a rule (awk command). 
 ```
 {source,{"base.rpz","shell:/usr/bin/dig -y **KEYNAME**:**TSIGKEY** @**SERVER** **base.rpz.infoblox.local** axfr | /bin/grep -e CNAME | /bin/grep -v '*.' | /usr/bin/awk -F '.base.rpz' '{print $1}'","",none}}.
