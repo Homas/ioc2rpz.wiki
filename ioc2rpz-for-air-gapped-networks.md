@@ -13,8 +13,13 @@ After a zone update ioc2rpz can notify secondary DNS servers using DNS Notify me
 On an Internet connected server/workstation is recommended to run a scheduled task to fetch indicators of compromise. The indicators can be saved into a single file but it is recommended to separate domain/fqdn and IP based sources even where is no (or almost no) risk to exfiltrate data in air-gapped environments via DNS. If an environment allows it is recommended to do filtering and required source modifications on the internet connected system.
 
 ### How to get RPZ feeds
-Using standard network tools is it possible to download RPZ feeds and save them into files which can be later consumed by ioc2rpz in an air-gapped environment.
+Using standard network tools is it possible to download RPZ feeds and save them into files which can be later consumed by ioc2rpz in an air-gapped environment. Below you can find 2 crontab jobs for fqdn and IP based feeds. The jobs download feeds and same them into separate files. The RPZ IP rules are transformed into IP networks. A few modifications are required to support RPZ NS (fqdn and ip based) rules.
+The jobs use domain_feeds.txt and ip_feeds.txt files which contain feed names and it is assumed that they are located in "/opt/cache" directory. The feeds are also saved into the directory.
 
+Crontab for domain/fqdn-based feeds:
+```
+42 * * * * cd /opt/cache; cat domain_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
+```
 File domain_feeds.txt
 ```
 base.rpz.infoblox.local
@@ -24,9 +29,9 @@ multi-domain.surbl.rpz.infoblox.local
 fresh-domain.surbl.rpz.infoblox.local
 ```
 
-Crontab for domain/fqdn-based feeds:
+Crontab for IP-based feeds:
 ```
-42 * * * * cd /opt/cache; cat domain_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
+42 * * * * cd /opt/cache; cat ip_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.rpz-ip\.$line.*//" | awk -F "." '{print $5"."$4"."$3"."$2"/"$1}' > $line);done
 ```
 
 File ip_feeds.txt
@@ -36,11 +41,6 @@ nccic-ip.rpz.infoblox.local
 antimalware-ip.rpz.infoblox.local
 bot-ip.rpz.infoblox.local
 exploitkit-ip.rpz.infoblox.local
-```
-
-Crontab for IP-based feeds:
-```
-42 * * * * cd /opt/cache; cat ip_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
 ```
 
 ## ioc2rpz in air-gapped an network
