@@ -14,11 +14,11 @@ On an Internet connected server/workstation is recommended to run a scheduled ta
 
 ### How to get RPZ feeds
 Using standard network tools is it possible to download RPZ feeds and save them into files which can be later consumed by ioc2rpz in an air-gapped environment. Below you can find 2 crontab jobs for fqdn and IP based feeds. The jobs download feeds and same them into separate files. The RPZ IP rules are transformed into IP networks. A few modifications are required to support RPZ NS (fqdn and ip based) rules.
-The jobs use domain_feeds.txt and ip_feeds.txt files which contain feed names and it is assumed that they are located in "/opt/cache" directory. The feeds are also saved into the directory.
+domain_feeds.txt and ip_feeds.txt contain feed names and should be located in {{CACHEDIR}} directory. The feeds are also saved into the directory. Before running the jobs replace {{TSIGKEYNAME}}, {{TSIGKEY}} and {{SERVER}} placeholders with relevant values.
 
 Crontab for domain/fqdn-based feeds:
 ```
-42 * * * * cd /opt/cache; cat domain_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
+42 * * * * cd {{CACHEDIR}}; cat domain_feeds.txt | while read line; do (dig -y {{TSIGKEYNAME}}:{{TSIGKEY}} @{{SERVER}} $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
 ```
 File domain_feeds.txt
 ```
@@ -31,7 +31,7 @@ fresh-domain.surbl.rpz.infoblox.local
 
 Crontab for IP-based feeds:
 ```
-42 * * * * cd /opt/cache; cat ip_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.rpz-ip\.$line.*//" | awk -F "." '{print $5"."$4"."$3"."$2"/"$1}' > $line);done
+42 * * * * cd {{CACHEDIR}}; cat ip_feeds.txt | while read line; do (dig -y {{TSIGKEYNAME}}:{{TSIGKEY}} @{{SERVER}} $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.rpz-ip\.$line.*//" | awk -F "." '{print $5"."$4"."$3"."$2"/"$1}' > $line);done
 ```
 
 File ip_feeds.txt
