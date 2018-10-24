@@ -15,5 +15,19 @@ On an Internet connected server/workstation is recommended to run a scheduled ta
 ### How to get RPZ feeds
 Using standard network tools is it possible to download RPZ feeds and save them into files which can be later consumed by ioc2rpz in an air-gapped environment.
 
+File feeds.txt
+```
+base.rpz.infoblox.local
+antimalware.rpz.infoblox.local
+ransomware.rpz.infoblox.local
+multi-domain.surbl.rpz.infoblox.local
+fresh-domain.surbl.rpz.infoblox.local
+```
+
+Crontab
+```
+42 * * * * cd /opt/cache; cat feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
+```
+
 ## ioc2rpz in air-gapped an network
 There is no specific configuration related to air-gapped environments but it may be easy just use downloaded files on an internet connected system. 
