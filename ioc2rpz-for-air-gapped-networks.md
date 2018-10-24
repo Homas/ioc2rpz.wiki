@@ -4,8 +4,8 @@ ioc2rpz supports local files as sources and doesn't require an Internet connecti
 <p align="center">
 <img src=https://github.com/Homas/ioc2rpz/blob/master/wiki_images/Air-gapped.png>
 </p>
-The files with indicators should be manually moved from an Internet connected network using any storage device e.g. USB-stick. Once local files were updated there are 2 options:
-- force zones reload via GUI or API call;
+The files with indicators should be manually moved from an Internet connected network using any storage device e.g. an USB-stick. Once local files were updated there are 2 options:
+- force zones reload via the GUI or an API call;
 - wait for automatic zone update. The sources are checked on updates by a checksum so the zones regenerated only when source-files were changed.
 After a zone update ioc2rpz can notify secondary DNS servers using DNS Notify messages.
 
