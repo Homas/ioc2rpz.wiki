@@ -15,7 +15,7 @@ On an Internet connected server/workstation is recommended to run a scheduled ta
 ### How to get RPZ feeds
 Using standard network tools is it possible to download RPZ feeds and save them into files which can be later consumed by ioc2rpz in an air-gapped environment.
 
-File feeds.txt
+File domain_feeds.txt
 ```
 base.rpz.infoblox.local
 antimalware.rpz.infoblox.local
@@ -24,9 +24,23 @@ multi-domain.surbl.rpz.infoblox.local
 fresh-domain.surbl.rpz.infoblox.local
 ```
 
-Crontab
+Crontab for domain/fqdn-based feeds:
 ```
-42 * * * * cd /opt/cache; cat feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
+42 * * * * cd /opt/cache; cat domain_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
+```
+
+File ip_feeds.txt
+```
+dhs-ais-ip.rpz.infoblox.local
+nccic-ip.rpz.infoblox.local
+antimalware-ip.rpz.infoblox.local
+bot-ip.rpz.infoblox.local
+exploitkit-ip.rpz.infoblox.local
+```
+
+Crontab for IP-based feeds:
+```
+42 * * * * cd /opt/cache; cat ip_feeds.txt | while read line; do (dig -y TSIGKEYNAME:TSIGKEY @SERVER $line axfr | grep -v "^*." | tail -n +10 | sed "s/\.$line.*//" > $line);done
 ```
 
 ## ioc2rpz in air-gapped an network
