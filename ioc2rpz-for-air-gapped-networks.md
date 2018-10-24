@@ -1,14 +1,19 @@
 # ioc2rpz for air-gapped networks
 ## Overview
+ioc2rpz supports local files as sources and doesn't require an Internet connection so it perfectly suits a deployment mode in air-gapped environments.
 <p align="center">
 <img src=https://github.com/Homas/ioc2rpz/blob/master/wiki_images/Air-gapped.png>
 </p>
+The files with indicators should be manually moved from an Internet connected network using any storage device e.g. USB-stick. Once local files were updated there are 2 options:
+- force zones reload via GUI or API call;
+- wait for automatic zone update. The sources are checked on updates by a checksum so the zones regenerated only when source-files were changed.
+After a zone update ioc2rpz can notify secondary DNS servers using DNS Notify messages.
 
-## How to get RPZ feeds
+## Internet connected server/workstation 
+On an Internet connected server/workstation is recommended to run a scheduled task to fetch indicators of compromise. The indicators can be saved into a single file but it is recommended to separate domain/fqdn and IP based sources even where is no (or almost no) risk to exfiltrate data in air-gapped environments via DNS. If an environment allows it is recommended to do filtering and required source modifications on the internet connected system.
 
-## Other sources
+### How to get RPZ feeds
+Using standard network tools is it possible to download RPZ feeds and save them into files which can be later consumed by ioc2rpz in an air-gapped environment.
 
-## How to transfer indicators
-
-## ioc2rpz configuration
-
+## ioc2rpz in air-gapped an network
+There is no specific configuration related to air-gapped environments but it may be easy just use downloaded files on an internet connected system. 
