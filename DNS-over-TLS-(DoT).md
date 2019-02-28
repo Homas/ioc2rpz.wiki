@@ -1,3 +1,5 @@
+<img width="1000" alt="screen shot 2019-02-28 at 12 14 37" src="https://user-images.githubusercontent.com/13776103/53603448-6a70ef80-3b66-11e9-9e83-fbf619b9e9fc.png">
+
 &nbsp;&nbsp;&nbsp;&nbsp;Just a few months ago there were a lot of buzz because IETF in expedited time frame (about one year) accepted DNS over HTTPS (DoH) as a standard (RFC-8484). The discussions about that are still going on because of its controversy. My personal opinion is that DoH is good for personal privacy (if you know how to use it and trust your DNS provider) but it is a security risk for enterprises. DNS over TLS (DoT) is a better alternative for enterprise customers only because it uses a well-defined TCP port but for personal privacy it is not good because of the same reason (easy to block).  
   
 &nbsp;&nbsp;&nbsp;&nbsp;Despite of the differences DoH and DoT basically solve the same issue - securing DNS communications. So a malicious actor cannot eavesdrop on unencrypted DNS traffic and use it to identify a weak link and for an attack. This was discussed a lot but looks like one topic was completely forgotten or not broadly covered - Response Policy Zones (RPZ) transfer.  
