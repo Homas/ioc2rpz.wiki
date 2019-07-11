@@ -3,7 +3,7 @@ The author assumes no responsibility or liability for any errors or omissions in
 
 ### RPZ Feeds
 You may test ioc2rpz technology if you register on the [ioc2rpz community](https://ioc2rpz.net) with the following feeds:
-- [DNS-BH](http://www.malwaredomains.com/);
+- [DNS-BH - Malware Domain Blocklist by RiskAnalytics](http://www.malwaredomains.com/);
 - [notracking](https://github.com/notracking/hosts-blocklists);
 - [Phishtank](https://www.phishtank.com/).
 
