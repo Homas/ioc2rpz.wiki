@@ -14,4 +14,6 @@ sudo docker run -d --name ioc2rpz.gui --log-driver=syslog  --restart always --mo
 ```
 sudo docker run -d --name ioc2rpz --log-driver=syslog --restart always --mount type=bind,source=/opt/ioc2rpz/cfg,target=/opt/ioc2rpz/cfg --mount type=bind,source=/opt/ioc2rpz/db,target=/opt/ioc2rpz/db -p53:53 -p53:53/udp -p853:853 -p8443:8443 pvmdel/ioc2rpz
 ```
-7. Check firewall configuration on your host system. 53/udp, 53/tcp, 443/tcp ports should be opened for communications. Port 80/tcp may be opened for automatic redirection to https.
+7. You can pass a custom configuration name via``-e`` parameter. E.g. ``./cfg/ioc2rpz2.conf`` 
+
+8. Check firewall configuration on your host system. 53/udp, 53/tcp, 853/tcp, 8443/tcp ports should be opened for communications. Port 80/tcp may be opened for automatic redirection to https.
