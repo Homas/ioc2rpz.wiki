@@ -27,7 +27,7 @@ http {
     default_type  text/html;
     server_tokens off;
 
-    lua_shared_dict ioc2rpz_locks 10k;
+    lua_shared_dict ioc2rpz_locks 5m;
 
     resolver 192.168.43.26; #DNS server
 
