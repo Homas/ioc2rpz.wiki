@@ -2,6 +2,8 @@ Dependencies:
 * [OpenResty 1.15.8.2](https://openresty.org/en/) - a branch of nginx with lua
 * [lua-resty-openssl 0.4.2](https://github.com/fffonion/lua-resty-openssl) - a lua SSL library
 
+This configuration also allows you to inspect and filtrate SSL traffic
+
 nginx.conf for OpenResty
 ```
 #adjust based on your HW and load
