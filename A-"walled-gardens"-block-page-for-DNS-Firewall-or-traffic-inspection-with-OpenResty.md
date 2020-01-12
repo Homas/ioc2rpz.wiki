@@ -1,0 +1,198 @@
+Dependencies:
+* [OpenResty 1.15.8.2](https://openresty.org/en/) - a branch of nginx with lua
+* [lua-resty-openssl 0.4.2](https://github.com/fffonion/lua-resty-openssl) - a lua SSL library
+
+nginx.conf for OpenResty
+```
+#adjust based on your HW and load
+worker_processes  1;
+
+#error logs
+#error_log  logs/error.log;
+error_log /dev/stdout debug;
+
+#pid        logs/nginx.pid;
+
+daemon off; #daemon mode
+
+user pi; #user under which the process will be executed
+
+#adjust based on your HW and load
+events {
+    worker_connections  1024;
+}
+
+http {
+    include       /usr/local/openresty/nginx/conf/mime.types;
+    default_type  text/html;
+    server_tokens off;
+
+    lua_shared_dict ioc2rpz_locks 10k;
+
+    resolver 192.168.43.26; #DNS server
+
+    sendfile        on;
+    keepalive_timeout  65;
+
+    init_by_lua '
+    ';
+
+    server {
+        listen 0.0.0.0:80;
+				listen [::]:80;	
+        server_name  _;
+        location / {
+						#respond with the default block page
+            root /home/pi/www;
+						rewrite ^.*$ /index.html break;
+        }
+    }
+
+    server {
+        listen 0.0.0.0:443 ssl;
+				listen [::]:443 ssl;
+
+        server_name _;
+
+        ssl_session_cache  builtin:1000  shared:SSL:10m;
+        ssl_protocols  TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
+        ssl_ciphers HIGH:!aNULL:!eNULL:!EXPORT:!CAMELLIA:!DES:!MD5:!PSK:!RC4;
+        ssl_prefer_server_ciphers on;
+
+				#fallback certificates are used to start nginx
+        ssl_certificate /home/pi/ssl/ioc2rpz.local.crt;
+        ssl_certificate_key /home/pi/ssl/ioc2rpz.local.key;
+
+        ssl_certificate_by_lua_block {
+-- lua script to dynamically generate certificates
+local ssl = require "ngx.ssl" -- ssl connection management
+ssl.clear_certs() -- clear fallback certificates
+local common_name = ssl.server_name() -- get requested domain
+if common_name == nil then
+   common_name = "unknown"
+end
+
+-- trying to load previously generated certificate and private key from files
+local pkey_pem = nil;
+local f = io.open(string.format("/home/pi/ssl/%s.pkey", common_name), "r")
+if f then
+  pkey_pem = f:read("*a")
+  f:close()
+end
+
+local cert_pem = nil;
+local f = io.open(string.format("/home/pi/ssl/%s.crt", common_name), "r")
+if f then
+   cert_pem = f:read("*a")
+   f:close()
+end
+
+-- if the private key and the certificate were loaded, use them to establish HTTPS connection
+if pkey_pem and cert_pem then
+ assert(ssl.set_priv_key(assert(ssl.parse_pem_priv_key(pkey_pem))))
+ assert(ssl.set_cert(assert(ssl.parse_pem_cert(cert_pem))))
+ return -- script exists here if the key and the cert chain were successfully set
+end 
+
+-- if there were no files the script will generate a new private certificate and sign with an intermediate certificate
+-- Load a private key for the intermediate cert
+local IntKey = nil
+local f = io.open("/home/pi/ssl/ioc2rpzInt.pkey", "r") -- change path and name based on your configuration
+if f then
+  IntKey =  assert(require("resty.openssl").pkey.new(f:read("*a"),"PEM"))
+  f:close()
+end
+
+-- Load the intermidiate certificate
+local f = io.open("/home/pi/ssl/ioc2rpzInt.crt", "r")
+local IntCert = nil -- Intermediate certificate
+local IntCert_pem="" -- Intermediate certificate in PEM format. We need it in PEM format to add to the certificate chain
+if f then
+   IntCert_pem=f:read("*a")
+   IntCert = assert(require("resty.openssl.x509").new(IntCert_pem))
+   f:close()
+end
+
+-- Load the CA certificate. CA certificate should be added to the certificate chain
+local CAcert_pem = "";
+local f = io.open("/home/pi/ssl/ioc2rpzCA.crt", "r")
+if f then
+   CAcert_pem=f:read("*a")
+   f:close()
+end
+
+-- prevent generating the same certificate multiple times in parallel
+local lock = require("resty.lock"):new("ioc2rpz_locks")
+assert(lock:lock(common_name))
+-- generate new keys (public and private)
+local pk = assert(require("resty.openssl").pkey.new({type  = "EC", curve = "secp384r1",})) -- an "elliptic curve" certificate generated much faster in comparing with RSA which is important on Raspberry Pi Zero
+
+local x509, err = require("resty.openssl.x509").new() -- create a new certificate
+local name, err = require("resty.openssl.x509.name").new() -- create name object. It is used to define the subject. We will generate certificate w/o CSR
+local altname = assert(require("resty.openssl.x509.altname").new()) -- create alt name object. subjectAltName extension is required to pass Chrome security validation
+
+-- add the subject and common names
+assert(name:add("CN", common_name):add("C", "US"):add("ST", "California"):add("L", "San Jose"):add("O", "ioc2rpz Community"))
+assert(altname:add("DNS", common_name):add("DNS", "*."..common_name))
+
+assert(x509:set_version(3)) -- set certificate version
+assert(x509:get_serial_number(42)) -- set serial. the certificate is fake so we don't care about the number
+assert(x509:set_not_before(ngx.time())) -- set current time as the certificate's validity start date
+assert(x509:set_not_after(ngx.time()+3650*86400)) -- the certificate will be valid for 10 years. It is recommended to periodically clear the certificate cache
+assert(x509:set_subject_name(name)) -- set certificate's subject
+local issuer = assert(IntCert:get_subject_name()) -- the intermediate's certificate subject is used as the certificate's issuer
+assert(x509:set_issuer_name(issuer)) -- set the issuer
+assert(x509:set_subject_alt_name(altname)) -- add subjectAltName extension
+assert(x509:set_pubkey(pk)) -- set the certificate's public key
+assert(x509:set_basic_constraints({ cA = false, pathlen = 0})) -- set constraints
+
+assert(x509:sign(IntKey)) -- sign the certificate with the Intermediate's certificate private key
+
+cert_pem=assert(x509:to_PEM()) -- convert the certificate to PEM format
+local cert = assert(ssl.parse_pem_cert(cert_pem..IntCert_pem..CAcert_pem)) -- combine the domain, intermediate and CA certificates
+pkey_pem = assert(pk:to_PEM("private")) -- convert the private key to PEM format
+
+-- save certificates to a local cache
+local f = assert(io.open(string.format("/home/pi/ssl/%s.crt", common_name), "w"))
+f:write(cert_pem)
+f:write(IntCert_pem)
+f:write(CAcert_pem)
+f:close()
+
+-- save the private key to a local file
+local f = assert(io.open(string.format("/home/pi/ssl/%s.pkey", common_name), "w"))
+f:write(pkey_pem)
+f:close()
+
+-- set the private key for the session
+assert(ssl.set_priv_key(ssl.parse_pem_priv_key(pkey_pem)))
+
+-- set the certificate for the session
+assert(ssl.set_cert(cert))
+
+-- unlock the common name
+assert(lock:unlock())
+-- end lua script to dynamically generate certificates
+        }
+
+        #lua_need_request_body on;
+        #client_max_body_size 100k;
+        #client_body_buffer_size 100k;
+				add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        #server_tokens off;
+        location / {
+					  #you may proxy request to another server or use nginx as a webserver
+				    #proxy_set_header   X-Real-IP        $remote_addr;
+            #proxy_ssl_verify off;
+            #proxy_set_header Host $host;
+            #proxy_pass_header Server;
+            #proxy_pass http://$host:80;
+						
+						#respond with the default block page
+            root /home/pi/www;
+						rewrite ^.*$ /index.html break;
+        }
+				#	return 301 http://$http_host$request_uri;
+    }
+}
+```
