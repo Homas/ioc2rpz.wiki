@@ -21,6 +21,8 @@ Before you start please be sure that you have:
 * Private root CA certificate (ioc2rpzCA.crt in the script). Keep the private key in a safe place.
 * Intermediate CA certificate (ioc2rpzInt.crt) and a private key (ioc2rpzInt.pkey). The certificate must be signed by the private root CA.
 
+You also should install the root CA to your browsers or OS storage as a trusted CA.
+
 To configure OpenResty create a file with a sample configuration provided below and adjust a few settings:
 * paths
 * user name
