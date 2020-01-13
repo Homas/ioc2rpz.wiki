@@ -1,10 +1,50 @@
-Dependencies:
-* [OpenResty 1.15.8.2](https://openresty.org/en/) - a branch of nginx with lua
-* [lua-resty-openssl 0.4.2](https://github.com/fffonion/lua-resty-openssl) - a lua SSL library
+# HTTPS friendly "walled garden" page for DNS Firewall
+## Overview
+DNS Firewall can easily not only block requests but also redirect a client to a "walled garden" or block page. On this page you can show why information that the request was blocked and provide additional information how to remediate a threat.  
 
-This configuration also allows you to inspect and filtrate SSL traffic
+Sounds attractive? I think yes and it is straight forward if there is a just http connection. Nowadays https became a standard (which is obviously good) but it that case your client will see an annoying untrusted certificate warning page. If you deployed DNS Firewall in your enterprise they will definitely complain and escalate the issue.  
 
-nginx.conf for OpenResty
+So what can we do here?
+
+You can configure a proxy or a reverse proxy to automatically generate certificates signed with a private root CA. The root CA should be installed as a trusted CA on all your client machines.
+
+## Requirements
+To solve this puzzle I've came up with a solution using OpenResty. [OpenResty](https://openresty.org/en/) is a NGINX fork which supports LUA for certificates handling. OpenResty has a very skinny footprint and nicely runs on Raspberry Pi Zero W. This solution also allows you to inspect and filtrate SSL traffic.  
+I've also used [lua-resty-openssl](https://github.com/fffonion/lua-resty-openssl) library to generate certificates. You can use other libraries (e.g. [luaossl](http://25thandclement.com/~william/projects/luaossl.html)) which provide an interface to OpenSSL.  
+Kudos to remco_verhoef who 5 years ago posted [this](https://blog.dutchcoders.io/openresty-with-dynamic-generated-certificates/) article. His solution is obviously outdated (based on old versions) and really hard to find the referred OpenResty branch but it gives me an idea that it is possible.  
+This was my first LUA script I've ever created so it may be a bit ugly and not optimized :)
+
+In this article I'll not cover how to install software and generate certificates but you can easily google it.
+Before you start please be sure that you have:
+* Installed [OpenResty 1.15.8.2](https://openresty.org/en/)
+* Installed [lua-resty-openssl 0.4.2](https://github.com/fffonion/lua-resty-openssl) library. "0.4.2" right now is the most recent and minimum required version because the previous releases do not support setting certificate extensions
+* Private root CA certificate (ioc2rpzCA.crt). Keep the private key in a safe place.
+* Intermediate CA certificate (ioc2rpzInt.crt) and a private key (ioc2rpzInt.pkey). The certificate must be signed by the private root CA.
+
+To configure OpenResty create a file with a sample configuration provided below and adjust a few settings:
+* paths
+* user name
+* error log output
+* daemon mode
+* action (e.g. send a static file, serve content on nginx, proxy the request or redirect to a new location)
+
+To start the service for debug purposes you can use this CLI command:
+```sudo nginx -p `pwd` -c nginx.conf```
+
+## Workflow
+The LUA script implements the following workflow:
+1. Trying to load a certificate and a private key for a requested domain from a file cache;
+1. If the certificate and the key are exist set them for the SSL session and exit;
+1. If the certificate and the key are not exist it will:
+*  generate ECC public and private keys. ECC keys are smaller and generated very fast so you can easily run OpenResty on Raspberry PI Zero;
+*  create a certificate and set it's params;
+*  sign the certificate with the intermediate private key;
+*  adds the intermediate certificate and the root CA into the certificate chain;
+*  save the certificate chain and the private key to the certificates file cache;
+*  set the certificate chain and private key for the SSL session.
+
+## OpenResty configuration
+Sample `nginx.conf` for OpenResty
 ```
 #adjust based on your HW and load
 worker_processes  1;
@@ -25,7 +65,7 @@ events {
 }
 
 http {
-    include       /usr/local/openresty/nginx/conf/mime.types;
+    include       conf/mime.types;
     default_type  text/html;
     server_tokens off;
 
@@ -41,18 +81,18 @@ http {
 
     server {
         listen 0.0.0.0:80;
-				listen [::]:80;	
+	listen [::]:80;	
         server_name  _;
         location / {
-						#respond with the default block page
-            root /home/pi/www;
-						rewrite ^.*$ /index.html break;
+	  #respond with the default block page
+          root /home/pi/www;
+	  rewrite ^.*$ /index.html break;
         }
     }
 
     server {
         listen 0.0.0.0:443 ssl;
-				listen [::]:443 ssl;
+	listen [::]:443 ssl;
 
         server_name _;
 
@@ -61,7 +101,7 @@ http {
         ssl_ciphers HIGH:!aNULL:!eNULL:!EXPORT:!CAMELLIA:!DES:!MD5:!PSK:!RC4;
         ssl_prefer_server_ciphers on;
 
-				#fallback certificates are used to start nginx
+	#fallback certificates are used to start nginx
         ssl_certificate /home/pi/ssl/ioc2rpz.local.crt;
         ssl_certificate_key /home/pi/ssl/ioc2rpz.local.key;
 
@@ -76,14 +116,14 @@ end
 
 -- trying to load previously generated certificate and private key from files
 local pkey_pem = nil;
-local f = io.open(string.format("/home/pi/ssl/%s.pkey", common_name), "r")
+local f = io.open(string.format("/home/pi/ssl_cache/%s.pkey", common_name), "r")
 if f then
   pkey_pem = f:read("*a")
   f:close()
 end
 
 local cert_pem = nil;
-local f = io.open(string.format("/home/pi/ssl/%s.crt", common_name), "r")
+local f = io.open(string.format("/home/pi/ssl_cache/%s.crt", common_name), "r")
 if f then
    cert_pem = f:read("*a")
    f:close()
@@ -127,7 +167,7 @@ end
 local lock = require("resty.lock"):new("ioc2rpz_locks")
 assert(lock:lock(common_name))
 -- generate new keys (public and private)
-local pk = assert(require("resty.openssl").pkey.new({type  = "EC", curve = "secp384r1",})) -- an "elliptic curve" certificate generated much faster in comparing with RSA which is important on Raspberry Pi Zero
+local pk = assert(require("resty.openssl").pkey.new({type  = "EC", curve = "secp384r1",})) -- ECC keys are generated much faster in comparing with RSA which is very important on Raspberry Pi Zero
 
 local x509, err = require("resty.openssl.x509").new() -- create a new certificate
 local name, err = require("resty.openssl.x509.name").new() -- create name object. It is used to define the subject. We will generate certificate w/o CSR
@@ -155,14 +195,14 @@ local cert = assert(ssl.parse_pem_cert(cert_pem..IntCert_pem..CAcert_pem)) -- co
 pkey_pem = assert(pk:to_PEM("private")) -- convert the private key to PEM format
 
 -- save certificates to a local cache
-local f = assert(io.open(string.format("/home/pi/ssl/%s.crt", common_name), "w"))
+local f = assert(io.open(string.format("/home/pi/ssl_cache/%s.crt", common_name), "w"))
 f:write(cert_pem)
 f:write(IntCert_pem)
 f:write(CAcert_pem)
 f:close()
 
 -- save the private key to a local file
-local f = assert(io.open(string.format("/home/pi/ssl/%s.pkey", common_name), "w"))
+local f = assert(io.open(string.format("/home/pi/ssl_cache/%s.pkey", common_name), "w"))
 f:write(pkey_pem)
 f:close()
 
@@ -183,18 +223,18 @@ assert(lock:unlock())
 				add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
         #server_tokens off;
         location / {
-					  #you may proxy request to another server or use nginx as a webserver
-				    #proxy_set_header   X-Real-IP        $remote_addr;
+	    #you may proxy request to another server or use nginx as a webserver
+	    #proxy_set_header   X-Real-IP        $remote_addr;
             #proxy_ssl_verify off;
             #proxy_set_header Host $host;
             #proxy_pass_header Server;
             #proxy_pass http://$host:80;
 						
-						#respond with the default block page
+	    #respond with the default block page
             root /home/pi/www;
-						rewrite ^.*$ /index.html break;
+	    rewrite ^.*$ /index.html break;
         }
-				#	return 301 http://$http_host$request_uri;
+	#  return 301 http://$http_host$request_uri;
     }
 }
 ```
