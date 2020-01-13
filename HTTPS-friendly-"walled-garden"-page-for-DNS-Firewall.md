@@ -7,6 +7,7 @@ Sounds attractive? I think yes and it is straight forward if there is a just htt
 So what can we do here?
 
 Of course you can try to ignore them (joke :) but as a better option you can configure a proxy or a reverse proxy which can automatically generate certificates signed with a private root CA. The root CA should be installed as a trusted CA on all your client machines.
+![Dynamically generated certificate](https://raw.githubusercontent.com/Homas/ioc2rpz/dev/wiki_images/walled_garden.png)
 
 ## Solution and pre-requirements
 To solve that I've came up with a solution using OpenResty. [OpenResty](https://openresty.org/en/) is a NGINX fork which supports LUA for certificates handling. OpenResty has a very skinny footprint and nicely runs on Raspberry Pi Zero W. This solution also allows you to inspect and filtrate SSL traffic.  
