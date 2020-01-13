@@ -1,24 +1,24 @@
 # HTTPS friendly "walled garden" page for DNS Firewall
 ## Overview
-DNS Firewall can easily not only block requests but also redirect a client to a "walled garden" or block page. On this page you can show why information that the request was blocked and provide additional information how to remediate a threat.  
+DNS Firewall can easily not only block requests but also redirect a client to a "walled garden" (block) page. On this page you can show why information that the request was blocked and provide additional information how to remediate a threat.  
 
-Sounds attractive? I think yes and it is straight forward if there is a just http connection. Nowadays https became a standard (which is obviously good) but it that case your client will see an annoying untrusted certificate warning page. If you deployed DNS Firewall in your enterprise they will definitely complain and escalate the issue.  
+Sounds attractive? I think yes and it is straight forward if there is a just http connection. Nowadays https became a standard (which is obviously good) but it that case your client will see an annoying untrusted certificate warning page. If you deployed DNS Firewall in an enterprise the IT users will definitely start complaining about the issue.  
 
 So what can we do here?
 
-You can configure a proxy or a reverse proxy to automatically generate certificates signed with a private root CA. The root CA should be installed as a trusted CA on all your client machines.
+Of course you can try to ignore them (joke :) but as a better option you can configure a proxy or a reverse proxy which can automatically generate certificates signed with a private root CA. The root CA should be installed as a trusted CA on all your client machines.
 
-## Requirements
-To solve this puzzle I've came up with a solution using OpenResty. [OpenResty](https://openresty.org/en/) is a NGINX fork which supports LUA for certificates handling. OpenResty has a very skinny footprint and nicely runs on Raspberry Pi Zero W. This solution also allows you to inspect and filtrate SSL traffic.  
+## Solution and pre-requirements
+To solve that I've came up with a solution using OpenResty. [OpenResty](https://openresty.org/en/) is a NGINX fork which supports LUA for certificates handling. OpenResty has a very skinny footprint and nicely runs on Raspberry Pi Zero W. This solution also allows you to inspect and filtrate SSL traffic.  
 I've also used [lua-resty-openssl](https://github.com/fffonion/lua-resty-openssl) library to generate certificates. You can use other libraries (e.g. [luaossl](http://25thandclement.com/~william/projects/luaossl.html)) which provide an interface to OpenSSL.  
-Kudos to remco_verhoef who 5 years ago posted [this](https://blog.dutchcoders.io/openresty-with-dynamic-generated-certificates/) article. His solution is obviously outdated (based on old versions) and really hard to find the referred OpenResty branch but it gives me an idea that it is possible.  
-This was my first LUA script I've ever created so it may be a bit ugly and not optimized :)
+Kudos to remco_verhoef who 5 years ago posted [this](https://blog.dutchcoders.io/openresty-with-dynamic-generated-certificates/) article. His solution is obviously outdated (based on old versions) and really hard to find the referred OpenResty branch but it gave me an idea that it is easy possible.  
+BTW this was my first LUA script I've ever created so it may be a bit ugly and not optimized :)
 
 In this article I'll not cover how to install software and generate certificates but you can easily google it.
 Before you start please be sure that you have:
 * Installed [OpenResty 1.15.8.2](https://openresty.org/en/)
 * Installed [lua-resty-openssl 0.4.2](https://github.com/fffonion/lua-resty-openssl) library. "0.4.2" right now is the most recent and minimum required version because the previous releases do not support setting certificate extensions
-* Private root CA certificate (ioc2rpzCA.crt). Keep the private key in a safe place.
+* Private root CA certificate (ioc2rpzCA.crt in the script). Keep the private key in a safe place.
 * Intermediate CA certificate (ioc2rpzInt.crt) and a private key (ioc2rpzInt.pkey). The certificate must be signed by the private root CA.
 
 To configure OpenResty create a file with a sample configuration provided below and adjust a few settings:
@@ -34,7 +34,7 @@ To start the service for debug purposes you can use this CLI command:
 ## Workflow
 The LUA script implements the following workflow:
 1. Trying to load a certificate and a private key for a requested domain from a file cache;
-1. If the certificate and the key are exist set them for the SSL session and exit;
+1. If the certificate and the key are exist sets them for the SSL session and exit;
 1. If the certificate and the key are not exist it will:
 *  generate ECC public and private keys. ECC keys are smaller and generated very fast so you can easily run OpenResty on Raspberry PI Zero;
 *  create a certificate and set it's params;
@@ -238,3 +238,7 @@ assert(lock:unlock())
     }
 }
 ```
+## Questions or comments or bugs?
+You can always contact me via github or ioc2rpz[at]ioc2rpz.net
+
+Vadim 
