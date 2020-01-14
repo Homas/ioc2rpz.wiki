@@ -4,7 +4,7 @@ The list is organized by date when a source was added.
 Some sources requires a subscription, so please check descriptions before copy/paste.   
 ## Infoblox BloxOne Threat Defense TIDE
 ![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)  
-URL: https://www.infoblox.com/products/activetrust/  
+URL: https://www.infoblox.com/products/bloxone-threat-defense/  
 ### IPs with expiration
 Sample BloxOne Threat Defense TIDE IP source with IOCs expiration time.
 ```
