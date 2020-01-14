@@ -2,20 +2,25 @@
 This page contains list of the sources which can be used to build RPZs. The list is not comprehensive (and can not be comprehensive) if you find a new good source of IOC, please share.
 The list is organized by date when a source was added. 
 Some sources requires a subscription, so please check descriptions before copy/paste.   
-## Infoblox TIDE
+## Infoblox BloxOne Threat Defense TIDE
 ![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)  
 URL: https://www.infoblox.com/products/activetrust/  
 ### IPs with expiration
-Sample ActiveTrust TIDE IP source with IOCs expiration time.
+Sample BloxOne Threat Defense TIDE IP source with IOCs expiration time.
 ```
 {source,{"at_ip_w_exp","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/ip?profile=IID&field=ip,expiration&data_format=csv","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)\"?\'?,?([0-9:TZtz -.]+)?$"}}.
 ```
 ### Domains
-Sample ActiveTrust TIDE Host source without IOCs expiration time. It is recommended to use expiration time.
+Sample BloxOne Threat Defense TIDE Host source without IOCs expiration time. It is recommended to use expiration time.
 ```
 {source,{"at_hosts","https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/host?profile=IID&field=host&data_format=csv","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9][A-Za-z0-9\-\._]+)[^A-Za-z0-9\-\._]*.*$"}}.
 ```
-
+### IPv4 converted to IPv6
+Sample BloxOne Threat Defense TIDE IPv4 feed converted to IPv6 feed for IPv6 only networks.  
+This examples highlights how to use "shell" source type to preprocess threat indicators before passing them to ioc2rpz. 
+```
+{source,{"TIDE_IPv6","shell:/usr/bin/curl -sL 'https://**APIKEY**@api.activetrust.net:8000/api/data/threats/state/ip?profile=IID&field=ip,expiration&data_format=csv&no_headers=yes' | gawk -F '[.,]' --non-decimal-data '{ printf \"::ffff:%x%0.2x:%x%0.2x,%s\\n\", $1, $2, $3, $4, $5 }'","[:AXFR:]&from_date=[:FTimestamp:]","^(?!host)(?!ip)\"?\'?([A-Za-z0-9:][:A-Za-z0-9\-\._]+)\"?\'?,?([0-9:TZtz -.]+)?$"}}.
+```
 ## RPZ/DNS Firewall Feeds
 ![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
