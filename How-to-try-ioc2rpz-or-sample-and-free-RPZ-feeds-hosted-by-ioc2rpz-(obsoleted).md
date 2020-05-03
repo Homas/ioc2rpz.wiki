@@ -1,3 +1,6 @@
+# The instruction was obsoleted
+Please use [ioc2rpz community  website](https://ioc2rpz.net) if you want to try RPZ feeds and ioc2rpz technology.
+ 
 # Disclaimer
 The author assumes no responsibility or liability for any errors or omissions in the content of these RPZ feeds. The feeds are provided on an “as is” basis with no guarantees of completeness, accuracy, usefulness or timelines to demonstrate ioc2rpz technology only. The RPZ feeds service distirbution may be interrupted or stopped w/o any advance notice. The author is not lialable for any direct or inderect damages caused by using this service.
 
