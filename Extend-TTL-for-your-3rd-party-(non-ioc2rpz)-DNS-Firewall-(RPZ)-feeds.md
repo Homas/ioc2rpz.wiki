@@ -33,7 +33,7 @@ if [ "$NewSerial" != "$CurrSerial" ]; then
     /usr/bin/dig @$Server -y$TKey_Name:$TKey $Feed ixfr=$CurrSerial | grep -v "^*." | tail -n +10 | sed -e "s/\.$Feed.*//" -e '/^$/d'  > ${Prefix}/${Feed}_${TODAY}.txt
     #remove
     OLDREMOVE=`date +%F --date="-${KeepDays} days"`
-    [ -f ${Prefix}/${Feed}_${OLDREMOVE}_*.txt ] && rm ${Prefix}/${Feed}_${OLDREMOVE}_*.txt
+    rm -f ${Prefix}/${Feed}_${OLDREMOVE}_*.txt
     cat ${Prefix}/${Feed}_*.txt | sort | uniq >${Prefix_out}/${Feed}.txt
 fi
 ```
