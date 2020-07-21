@@ -19,3 +19,4 @@ When you decided on the maximum feed size, use filters to limit the feed content
 ![Custom Export](https://ioc2rpz.net/img/threatq_export_4.png)
 # Create Sources and RPZ feeds
 To create a source you need to copy the export URL (don't forget to remove limit). ThreatQ supports incremental updates as well as ioc2rpz supports incremental zone transfer. Use incremental updates as much as possible to reduce load on servers and network.  
+![ioc2rpz Source](https://ioc2rpz.net/img/threatq_export_6.png)
