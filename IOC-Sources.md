@@ -60,21 +60,6 @@ This is a sample zone with IOC expiration. Usually expiration date is not requir
 ### Other DGA
 Other DGA lists you can find on the NetLab [web-site](http://data.netlab.360.com/dga/).
 
-## TorExit nodes
-![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
-URL: http://blutmagie.de  
-List of the Tor Exit nodes is taken from Tor Network Status server.
-```
-{source,{"tor-exit","https://torstatus.blutmagie.de/ip_list_exit.php/Tor_ip_list_EXIT.csv","[:AXFR:]",none}}.
-```
-## DNS-BH – Malware Domain Blocklist by RiskAnalytics
-![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
-URL: http://www.malwaredomains.com  
-Description: The DNS-BH project creates and maintains a listing of domains that are known to be used to propagate malware and spyware.
-```
-{source,{"dns-bh","http://mirror1.malwaredomains.com/files/spywaredomains.zones","[:AXFR:]","^zone \"([A-Za-z0-9\-\._]+)\".*$"}}.
-```
-
 ## MaxMind Geo database
 ![Subscription](https://img.shields.io/badge/Subscription/License-Required-brightred.svg)
 ![Subscription](https://img.shields.io/badge/Subscription/License-Open-brightgreen.svg)  
